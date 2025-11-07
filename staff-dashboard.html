@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Staff Dashboard - AdoptLink</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* Similar styles to parent dashboard with different color scheme */
+        .navbar {
+            background: linear-gradient(135deg, #27ae60, #2ecc71);
+        }
+        
+        .welcome-banner {
+            background: linear-gradient(135deg, #27ae60, #2ecc71);
+        }
+        
+        .stat-card i {
+            color: #27ae60;
+        }
+        
+        .module-card i {
+            color: #27ae60;
+        }
+        
+        .btn {
+            background: #27ae60;
+        }
+        
+        .table {
+            width: 100%;
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            margin-top: 1rem;
+        }
+        
+        .table th, .table td {
+            padding: 1rem;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .table th {
+            background: #f8f9fa;
+            font-weight: 600;
+        }
+        
+        .status-pending { color: #f39c12; }
+        .status-approved { color: #27ae60; }
+        .status-rejected { color: #e74c3c; }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="logo">
+            <i class="fas fa-hands-helping"></i>
+            <h1>AdoptLink - Staff Portal</h1>
+        </div>
+        <div class="user-menu">
+            <span id="user-greeting">Welcome, Staff</span>
+            <button class="btn btn-logout" onclick="logout()">Logout</button>
+        </div>
+    </nav>
+    
+    <div class="dashboard">
+        <div class="welcome-banner">
+            <h1>Orphanage Management Dashboard</h1>
+            <p>Manage children, parents, and adoption processes</p>
+        </div>
+        
+        <div class="stats-grid">
+            <div class="stat-card">
+                <i class="fas fa-child"></i>
+                <h3>Children in Care</h3>
+                <p id="children-count">24</p>
+            </div>
+            <div class="stat-card">
+                <i class="fas fa-users"></i>
+                <h3>Active Applications</h3>
+                <p id="applications-count">18</p>
+            </div>
+            <div class="stat-card">
+                <i class="fas fa-check-circle"></i>
+                <h3>Completed Adoptions</h3>
+                <p id="completed-count">5</p>
+            </div>
+            <div class="stat-card">
+                <i class="fas fa-clock"></i>
+                <h3>Pending Tasks</h3>
+                <p id="tasks-count">12</p>
+            </div>
+        </div>
+        
+        <div class="modules-grid">
+            <a href="children-management.html" class="module-card">
+                <i class="fas fa-child"></i>
+                <h3>Children Management</h3>
+                <p>Manage children profiles and records</p>
+            </a>
+            
+            <a href="parent-applications.html" class="module-card">
+                <i class="fas fa-file-alt"></i>
+                <h3>Parent Applications</h3>
+                <p>Review and process adoption applications</p>
+            </a>
+            
+            <a href="growth-records.html" class="module-card">
+                <i class="fas fa-chart-line"></i>
+                <h3>Growth Records</h3>
+                <p>Update and monitor child development</p>
+            </a>
+            
+            <a href="documents-verification.html" class="module-card">
+                <i class="fas fa-file-check"></i>
+                <h3>Document Verification</h3>
+                <p>Verify parent documents and approvals</p>
+            </a>
+            
+            <a href="reports.html" class="module-card">
+                <i class="fas fa-chart-bar"></i>
+                <h3>Reports & Analytics</h3>
+                <p>Generate reports and view analytics</p>
+            </a>
+            
+            <a href="communication.html" class="module-card">
+                <i class="fas fa-comments"></i>
+                <h3>Communication</h3>
+                <p>Message parents and manage inquiries</p>
+            </a>
+        </div>
+        
+        <div style="margin-top: 2rem;">
+            <h2>Recent Applications</h2>
+            <div class="table">
+                <table style="width: 100%;">
+                    <thead>
+                        <tr>
+                            <th>Parent Name</th>
+                            <th>Application Date</th>
+                            <th>Status</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="applications-table">
+                        <!-- Dynamic content -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function loadStaffData() {
+            const session = JSON.parse(sessionStorage.getItem('currentSession'));
+            if (!session || session.user.type !== 'staff') {
+                window.location.href = 'login.html';
+                return;
+            }
+            
+            const user = session.user;
+            document.getElementById('user-greeting').textContent = `Welcome, ${user.name}`;
+            
+            // Load staff-specific data
+            const staffData = JSON.parse(localStorage.getItem('staff_data')) || {
+                childrenCount: 24,
+                applicationsCount: 18,
+                completedCount: 5,
+                tasksCount: 12,
+                recentApplications: [
+                    { name: 'John Doe', date: '2024-01-15', status: 'pending' },
+                    { name: 'Jane Smith', date: '2024-01-14', status: 'approved' },
+                    { name: 'Mike Johnson', date: '2024-01-13', status: 'rejected' }
+                ]
+            };
+            
+            document.getElementById('children-count').textContent = staffData.childrenCount;
+            document.getElementById('applications-count').textContent = staffData.applicationsCount;
+            document.getElementById('completed-count').textContent = staffData.completedCount;
+            document.getElementById('tasks-count').textContent = staffData.tasksCount;
+            
+            // Populate applications table
+            const table = document.getElementById('applications-table');
+            table.innerHTML = staffData.recentApplications.map(app => `
+                <tr>
+                    <td>${app.name}</td>
+                    <td>${app.date}</td>
+                    <td class="status-${app.status}">${app.status.charAt(0).toUpperCase() + app.status.slice(1)}</td>
+                    <td><button class="btn" onclick="viewApplication('${app.name}')">View</button></td>
+                </tr>
+            `).join('');
+        }
+        
+        function viewApplication(parentName) {
+            alert(`Viewing application for ${parentName}`);
+            // In real implementation, redirect to application details page
+        }
+        
+        function logout() {
+            sessionStorage.removeItem('currentSession');
+            window.location.href = 'login.html';
+        }
+        
+        document.addEventListener('DOMContentLoaded', loadStaffData);
+    </script>
+</body>
+</html>

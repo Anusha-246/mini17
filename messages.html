@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Messages - AdoptLink</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: #f5f6fa;
+            min-height: 100vh;
+        }
+        
+        .navbar {
+            background: white;
+            padding: 1rem 2rem;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: #2c3e50;
+        }
+        
+        .logo i {
+            font-size: 24px;
+            color: #4a6fa5;
+        }
+        
+        .user-menu {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .dashboard {
+            padding: 2rem;
+            max-width: 1400px;
+            margin: 0 auto;
+            height: calc(100vh - 80px);
+        }
+        
+        .messages-container {
+            display: grid;
+            grid-template-columns: 350px 1fr;
+            gap: 2rem;
+            height: 100%;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+        
+        .conversations-sidebar {
+            border-right: 1px solid #e9ecef;
+            background: #f8f9fa;
+            overflow-y: auto;
+        }
+        
+        .conversations-header {
+            padding: 1.5rem;
+            border-bottom: 1px solid #e9ecef;
+            background: white;
+        }
+        
+        .conversation-list {
+            padding: 0;
+        }
+        
+        .conversation-item {
+            padding: 1rem 1.5rem;
+            border-bottom: 1px solid #e9ecef;
+            cursor: pointer;
+            transition: background 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+        
+        .conversation-item:hover {
+            background: #e9ecef;
+        }
+        
+        .conversation-item.active {
+            background: #e7f1ff;
+            border-right: 4px solid #4a6fa5;
+        }
+        
+        .conversation-avatar {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: #4a6fa5;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            flex-shrink: 0;
+        }
+        
+        .conversation-info {
+            flex: 1;
+            min-width: 0;
+        }
+        
+        .conversation-name {
+            font-weight: 600;
+            color: #2c3e50;
+            margin-bottom: 0.25rem;
+        }
+        
+        .conversation-preview {
+            color: #666;
+            font-size: 0.9rem;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        
+        .conversation-meta {
+            text-align: right;
+            flex-shrink: 0;
+        }
+        
+        .conversation-time {
+            font-size: 0.8rem;
+            color: #999;
+            margin-bottom: 0.25rem;
+        }
+        
+        .unread-badge {
+            background: #4a6fa5;
+            color: white;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.7rem;
+            margin-left: auto;
+        }
+        
+        .chat-area {
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+        }
+        
+        .chat-header {
+            padding: 1.5rem;
+            border-bottom: 1px solid #e9ecef;
+            background: white;
+        }
+        
+        .chat-messages {
+            flex: 1;
+            padding: 1.5rem;
+            overflow-y: auto;
+            background: #f8f9fa;
+        }
+        
+        .message {
+            max-width: 70%;
+            margin-bottom: 1rem;
+            padding: 1rem;
+            border-radius: 15px;
+            position: relative;
+        }
+        
+        .message.sent {
+            background: #4a6fa5;
+            color: white;
+            margin-left: auto;
+            border-bottom-right-radius: 5px;
+        }
+        
+        .message.received {
+            background: white;
+            color: #333;
+            border: 1px solid #e9ecef;
+            border-bottom-left-radius: 5px;
+        }
+        
+        .message-time {
+            font-size: 0.7rem;
+            opacity: 0.7;
+            margin-top: 0.5rem;
+            text-align: right;
+        }
+        
+        .chat-input {
+            padding: 1.5rem;
+            border-top: 1px solid #e9ecef;
+            background: white;
+        }
+        
+        .input-group {
+            display: flex;
+            gap: 1rem;
+        }
+        
+        .message-input {
+            flex: 1;
+            padding: 1rem;
+            border: 2px solid #e9ecef;
+            border-radius: 25px;
+            outline: none;
+            font-size: 1rem;
+        }
+        
+        .message-input:focus {
+            border-color: #4a6fa5;
+        }
+        
+        .send-btn {
+            background: #4a6fa5;
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.3s;
+        }
+        
+        .send-btn:hover {
+            background: #3a5a80;
+        }
+        
+        .no-conversation {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100%;
+            color: #666;
+            text-align: center;
+        }
+        
+        .no-conversation i {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+            color: #e9ecef;
+        }
+        
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-block;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+        
+        .btn-primary {
+            background: #4a6fa5;
+            color: white;
+        }
+        
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+        }
+        
+        .btn-logout {
+            background: #e74c3c;
+            color: white;
+        }
+        
+        .new-message-btn {
+            background: #28a745;
+            color: white;
+            border: none;
+            border-radius: 25px;
+            padding: 0.75rem 1.5rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-weight: 600;
+        }
+        
+        .search-box {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid #e9ecef;
+            border-radius: 25px;
+            margin-top: 1rem;
+            outline: none;
+        }
+        
+        .search-box:focus {
+            border-color: #4a6fa5;
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="logo">
+            <i class="fas fa-comments"></i>
+            <h1>AdoptLink - Messages</h1>
+        </div>
+        <div class="user-menu">
+            <a href="parent-dashboard.html" class="btn btn-secondary">
+                <i class="fas fa-arrow-left"></i> Back to Dashboard
+            </a>
+            <button class="btn btn-logout" onclick="logout()">Logout</button>
+        </div>
+    </nav>
+    
+    <div class="dashboard">
+        <div class="messages-container">
+            <div class="conversations-sidebar">
+                <div class="conversations-header">
+                    <button class="new-message-btn" onclick="startNewConversation()">
+                        <i class="fas fa-plus"></i> New Message
+                    </button>
+                    <input type="text" class="search-box" placeholder="Search conversations..." onkeyup="searchConversations(this.value)">
+                </div>
+                <div class="conversation-list" id="conversation-list">
+                    <!-- Conversations will be dynamically generated -->
+                </div>
+            </div>
+            
+            <div class="chat-area">
+                <div class="chat-header" id="chat-header">
+                    <div class="no-conversation" id="no-conversation">
+                        <i class="fas fa-comments"></i>
+                        <h3>Select a conversation</h3>
+                        <p>Choose a conversation from the sidebar to start messaging</p>
+                    </div>
+                    <div id="active-chat-header" style="display: none;">
+                        <h3 id="active-contact-name">Contact Name</h3>
+                        <p id="active-contact-role" style="color: #666;">Role</p>
+                    </div>
+                </div>
+                
+                <div class="chat-messages" id="chat-messages">
+                    <!-- Messages will be dynamically generated -->
+                </div>
+                
+                <div class="chat-input" id="chat-input" style="display: none;">
+                    <div class="input-group">
+                        <input type="text" class="message-input" id="message-input" placeholder="Type your message..." onkeypress="handleKeyPress(event)">
+                        <button class="send-btn" onclick="sendMessage()">
+                            <i class="fas fa-paper-plane"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const conversations = [
+            {
+                id: 1,
+                contact: {
+                    name: "Sarah Johnson",
+                    role: "Case Worker",
+                    avatar: "SJ"
+                },
+                lastMessage: "Your home study report has been approved!",
+                timestamp: "2024-01-20T10:30:00",
+                unread: 2,
+                messages: [
+                    {
+                        id: 1,
+                        text: "Hello! I'm your assigned case worker for the adoption process.",
+                        timestamp: "2024-01-15T09:00:00",
+                        sent: false
+                    },
+                    {
+                        id: 2,
+                        text: "Nice to meet you! I've submitted all the required documents.",
+                        timestamp: "2024-01-15T09:15:00",
+                        sent: true
+                    },
+                    {
+                        id: 3,
+                        text: "Great! I've received them. The home study is scheduled for next week.",
+                        timestamp: "2024-01-15T14:20:00",
+                        sent: false
+                    },
+                    {
+                        id: 4,
+                        text: "Your home study report has been approved! The next step is child preference submission.",
+                        timestamp: "2024-01-20T10:30:00",
+                        sent: false
+                    }
+                ]
+            },
+            {
+                id: 2,
+                contact: {
+                    name: "Dr. Michael Chen",
+                    role: "Medical Officer",
+                    avatar: "MC"
+                },
+                lastMessage: "Medical certificates are ready for collection",
+                timestamp: "2024-01-18T16:45:00",
+                unread: 0,
+                messages: [
+                    {
+                        id: 1,
+                        text: "Your medical examination is scheduled for tomorrow at 10 AM.",
+                        timestamp: "2024-01-17T11:00:00",
+                        sent: false
+                    },
+                    {
+                        id: 2,
+                        text: "Thank you, I'll be there on time.",
+                        timestamp: "2024-01-17T11:30:00",
+                        sent: true
+                    },
+                    {
+                        id: 3,
+                        text: "Medical certificates are ready for collection. All reports are normal.",
+                        timestamp: "2024-01-18T16:45:00",
+                        sent: false
+                    }
+                ]
+            },
+            {
+                id: 3,
+                contact: {
+                    name: "Legal Department",
+                    role: "Adoption Legal Team",
+                    avatar: "LD"
+                },
+                lastMessage: "Court hearing scheduled for February 15th",
+                timestamp: "2024-01-19T12:15:00",
+                unread: 1,
+                messages: [
+                    {
+                        id: 1,
+                        text: "We are processing your legal documents for court submission.",
+                        timestamp: "2024-01-18T10:00:00",
+                        sent: false
+                    },
+                    {
+                        id: 2,
+                        text: "Court hearing scheduled for February 15th at 10:30 AM.",
+                        timestamp: "2024-01-19T12:15:00",
+                        sent: false
+                    }
+                ]
+            }
+        ];
+
+        let activeConversation = null;
+
+        function loadMessages() {
+            const session = JSON.parse(sessionStorage.getItem('currentSession'));
+            if (!session) {
+                window.location.href = 'login.html';
+                return;
+            }
+
+            renderConversations();
+        }
+
+        function renderConversations(filter = '') {
+            const conversationList = document.getElementById('conversation-list');
+            const filteredConversations = conversations.filter(conv => 
+                conv.contact.name.toLowerCase().includes(filter.toLowerCase()) ||
+                conv.contact.role.toLowerCase().includes(filter.toLowerCase())
+            );
+
+            conversationList.innerHTML = filteredConversations.map(conv => `
+                <div class="conversation-item ${activeConversation?.id === conv.id ? 'active' : ''}" 
+                     onclick="selectConversation(${conv.id})">
+                    <div class="conversation-avatar">${conv.contact.avatar}</div>
+                    <div class="conversation-info">
+                        <div class="conversation-name">${conv.contact.name}</div>
+                        <div class="conversation-preview">${conv.lastMessage}</div>
+                    </div>
+                    <div class="conversation-meta">
+                        <div class="conversation-time">${formatTime(conv.timestamp)}</div>
+                        ${conv.unread > 0 ? `<div class="unread-badge">${conv.unread}</div>` : ''}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function selectConversation(conversationId) {
+            activeConversation = conversations.find(conv => conv.id === conversationId);
+            
+            // Update UI
+            document.querySelectorAll('.conversation-item').forEach(item => {
+                item.classList.remove('active');
+            });
+            document.querySelector(`.conversation-item[onclick="selectConversation(${conversationId})"]`).classList.add('active');
+            
+            // Show chat area
+            document.getElementById('no-conversation').style.display = 'none';
+            document.getElementById('active-chat-header').style.display = 'block';
+            document.getElementById('chat-input').style.display = 'block';
+            
+            // Update header
+            document.getElementById('active-contact-name').textContent = activeConversation.contact.name;
+            document.getElementById('active-contact-role').textContent = activeConversation.contact.role;
+            
+            // Render messages
+            renderMessages();
+        }
+
+        function renderMessages() {
+            const chatMessages = document.getElementById('chat-messages');
+            
+            chatMessages.innerHTML = activeConversation.messages.map(msg => `
+                <div class="message ${msg.sent ? 'sent' : 'received'}">
+                    <div>${msg.text}</div>
+                    <div class="message-time">${formatTime(msg.timestamp)}</div>
+                </div>
+            `).join('');
+            
+            // Scroll to bottom
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        function sendMessage() {
+            const messageInput = document.getElementById('message-input');
+            const text = messageInput.value.trim();
+            
+            if (!text || !activeConversation) return;
+            
+            // Add new message
+            const newMessage = {
+                id: activeConversation.messages.length + 1,
+                text: text,
+                timestamp: new Date().toISOString(),
+                sent: true
+            };
+            
+            activeConversation.messages.push(newMessage);
+            activeConversation.lastMessage = text;
+            activeConversation.timestamp = newMessage.timestamp;
+            
+            // Clear input and re-render
+            messageInput.value = '';
+            renderMessages();
+            renderConversations();
+            
+            // Simulate reply after 2 seconds
+            setTimeout(() => {
+                const replyMessage = {
+                    id: activeConversation.messages.length + 1,
+                    text: "Thank you for your message. I'll get back to you soon.",
+                    timestamp: new Date().toISOString(),
+                    sent: false
+                };
+                
+                activeConversation.messages.push(replyMessage);
+                activeConversation.lastMessage = replyMessage.text;
+                activeConversation.timestamp = replyMessage.timestamp;
+                activeConversation.unread++;
+                
+                renderMessages();
+                renderConversations();
+            }, 2000);
+        }
+
+        function handleKeyPress(event) {
+            if (event.key === 'Enter') {
+                sendMessage();
+            }
+        }
+
+        function startNewConversation() {
+            alert('In a real application, this would open a dialog to start a new conversation with available contacts.');
+        }
+
+        function searchConversations(query) {
+            renderConversations(query);
+        }
+
+        function formatTime(timestamp) {
+            const date = new Date(timestamp);
+            const now = new Date();
+            const diff = now - date;
+            
+            if (diff < 24 * 60 * 60 * 1000) {
+                return date.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
+            } else {
+                return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+            }
+        }
+
+        function logout() {
+            sessionStorage.removeItem('currentSession');
+            window.location.href = 'login.html';
+        }
+
+        document.addEventListener('DOMContentLoaded', loadMessages);
+    </script>
+</body>
+</html>

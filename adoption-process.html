@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Adoption Process - AdoptLink</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: #f5f6fa;
+            min-height: 100vh;
+        }
+        
+        .navbar {
+            background: white;
+            padding: 1rem 2rem;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: #2c3e50;
+        }
+        
+        .logo i {
+            font-size: 24px;
+            color: #4a6fa5;
+        }
+        
+        .user-menu {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .dashboard {
+            padding: 2rem;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        .page-header {
+            margin-bottom: 2rem;
+        }
+        
+        .process-timeline {
+            background: white;
+            padding: 2rem;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            margin-bottom: 2rem;
+        }
+        
+        .timeline {
+            position: relative;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        
+        .timeline::before {
+            content: '';
+            position: absolute;
+            left: 30px;
+            top: 0;
+            bottom: 0;
+            width: 4px;
+            background: #e9ecef;
+        }
+        
+        .timeline-item {
+            display: flex;
+            margin-bottom: 2rem;
+            position: relative;
+        }
+        
+        .timeline-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: #e9ecef;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 2rem;
+            flex-shrink: 0;
+            z-index: 2;
+            border: 4px solid white;
+        }
+        
+        .timeline-item.active .timeline-icon {
+            background: #4a6fa5;
+            color: white;
+        }
+        
+        .timeline-item.completed .timeline-icon {
+            background: #28a745;
+            color: white;
+        }
+        
+        .timeline-content {
+            flex: 1;
+            padding: 1rem;
+            background: #f8f9fa;
+            border-radius: 10px;
+            border-left: 4px solid #e9ecef;
+        }
+        
+        .timeline-item.active .timeline-content {
+            border-left-color: #4a6fa5;
+            background: #e7f1ff;
+        }
+        
+        .timeline-item.completed .timeline-content {
+            border-left-color: #28a745;
+            background: #d4edda;
+        }
+        
+        .timeline-content h3 {
+            color: #2c3e50;
+            margin-bottom: 0.5rem;
+        }
+        
+        .timeline-date {
+            color: #666;
+            font-size: 0.9rem;
+            margin-bottom: 0.5rem;
+        }
+        
+        .status-badge {
+            display: inline-block;
+            padding: 0.3rem 0.8rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            margin-top: 0.5rem;
+        }
+        
+        .status-pending { background: #fff3cd; color: #856404; }
+        .status-completed { background: #d4edda; color: #155724; }
+        .status-in-progress { background: #cce7ff; color: #004085; }
+        .status-not-started { background: #e9ecef; color: #495057; }
+        
+        .documents-section {
+            background: white;
+            padding: 2rem;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            margin-bottom: 2rem;
+        }
+        
+        .documents-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+        
+        .document-card {
+            border: 2px solid #e9ecef;
+            border-radius: 10px;
+            padding: 1rem;
+            display: flex;
+            justify-content: between;
+            align-items: center;
+        }
+        
+        .document-card.required {
+            border-color: #dc3545;
+            background: #fff5f5;
+        }
+        
+        .document-card.completed {
+            border-color: #28a745;
+            background: #f8fff9;
+        }
+        
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-block;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+        
+        .btn-primary {
+            background: #4a6fa5;
+            color: white;
+        }
+        
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+        }
+        
+        .btn-success {
+            background: #28a745;
+            color: white;
+        }
+        
+        .btn-logout {
+            background: #e74c3c;
+            color: white;
+        }
+        
+        .progress-overview {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+        
+        .progress-card {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 10px;
+            text-align: center;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        
+        .progress-number {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #4a6fa5;
+            margin-bottom: 0.5rem;
+        }
+        
+        .next-steps {
+            background: white;
+            padding: 2rem;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+        
+        .step-action {
+            background: #e7f1ff;
+            padding: 1rem;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+            border-left: 4px solid #4a6fa5;
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="logo">
+            <i class="fas fa-list-alt"></i>
+            <h1>AdoptLink - Adoption Process</h1>
+        </div>
+        <div class="user-menu">
+            <a href="parent-dashboard.html" class="btn btn-secondary">
+                <i class="fas fa-arrow-left"></i> Back to Dashboard
+            </a>
+            <button class="btn btn-logout" onclick="logout()">Logout</button>
+        </div>
+    </nav>
+    
+    <div class="dashboard">
+        <div class="page-header">
+            <h1>Your Adoption Journey</h1>
+            <p>Track your progress through the adoption process</p>
+        </div>
+        
+        <div class="progress-overview">
+            <div class="progress-card">
+                <div class="progress-number" id="completed-steps">3</div>
+                <div>Steps Completed</div>
+            </div>
+            <div class="progress-card">
+                <div class="progress-number" id="total-steps">8</div>
+                <div>Total Steps</div>
+            </div>
+            <div class="progress-card">
+                <div class="progress-number" id="progress-percent">38%</div>
+                <div>Overall Progress</div>
+            </div>
+            <div class="progress-card">
+                <div class="progress-number" id="days-elapsed">45</div>
+                <div>Days in Process</div>
+            </div>
+        </div>
+        
+        <div class="process-timeline">
+            <h2 style="margin-bottom: 2rem; text-align: center;">Adoption Process Timeline</h2>
+            <div class="timeline" id="process-timeline">
+                <!-- Timeline items will be dynamically generated -->
+            </div>
+        </div>
+        
+        <div class="documents-section">
+            <h2>Required Documents</h2>
+            <p style="color: #666; margin-bottom: 1rem;">Documents needed for your adoption process</p>
+            <div class="documents-grid" id="documents-list">
+                <!-- Documents will be dynamically generated -->
+            </div>
+        </div>
+        
+        <div class="next-steps">
+            <h2>Next Steps & Actions</h2>
+            <div id="next-actions">
+                <!-- Next actions will be dynamically generated -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const adoptionProcess = [
+            {
+                id: 1,
+                title: "CARINGS Registration",
+                description: "Create your official account on CARINGS government portal",
+                status: "completed",
+                date: "2024-01-15",
+                icon: "fas fa-user-plus",
+                documents: ["Aadhar Card", "PAN Card"],
+                action: "Registration completed"
+            },
+            {
+                id: 2,
+                title: "Home Study Report Request",
+                description: "Submit request for home study by authorized agency",
+                status: "completed",
+                date: "2024-01-20",
+                icon: "fas fa-home",
+                documents: ["Address Proof", "Income Certificate"],
+                action: "Home study scheduled"
+            },
+            {
+                id: 3,
+                title: "Home Study Completion",
+                description: "Complete home study assessment and receive report",
+                status: "completed",
+                date: "2024-02-10",
+                icon: "fas fa-file-alt",
+                documents: ["Home Study Report"],
+                action: "Report under review"
+            },
+            {
+                id: 4,
+                title: "Child Preference Submission",
+                description: "Submit preferences for child age, gender, and special needs",
+                status: "in-progress",
+                date: "2024-02-15",
+                icon: "fas fa-child",
+                documents: ["Preference Form"],
+                action: "Submit preferences"
+            },
+            {
+                id: 5,
+                title: "Child Referral",
+                description: "Receive child proposal based on your preferences",
+                status: "not-started",
+                date: null,
+                icon: "fas fa-handshake",
+                documents: ["Child Profile", "Medical Reports"],
+                action: "Awaiting referral"
+            },
+            {
+                id: 6,
+                title: "Acceptance & Medical Check",
+                description: "Accept child proposal and complete medical examinations",
+                status: "not-started",
+                date: null,
+                icon: "fas fa-stethoscope",
+                documents: ["Medical Certificate", "Acceptance Letter"],
+                action: "Not started"
+            },
+            {
+                id: 7,
+                title: "Legal Procedures",
+                description: "Complete court procedures and legal formalities",
+                status: "not-started",
+                date: null,
+                icon: "fas fa-gavel",
+                documents: ["Court Orders", "Legal Documents"],
+                action: "Not started"
+            },
+            {
+                id: 8,
+                title: "Final Adoption",
+                description: "Complete adoption and bring child home",
+                status: "not-started",
+                date: null,
+                icon: "fas fa-heart",
+                documents: ["Adoption Certificate", "Birth Certificate"],
+                action: "Not started"
+            }
+        ];
+
+        const requiredDocuments = [
+            { name: "Aadhar Card", status: "completed", required: true },
+            { name: "PAN Card", status: "completed", required: true },
+            { name: "Address Proof", status: "completed", required: true },
+            { name: "Income Certificate", status: "completed", required: true },
+            { name: "Marriage Certificate", status: "pending", required: false },
+            { name: "Medical Fitness Certificate", status: "pending", required: true },
+            { name: "Home Study Report", status: "in-progress", required: true },
+            { name: "CARINGS Registration Proof", status: "completed", required: true }
+        ];
+
+        function loadAdoptionProcess() {
+            const session = JSON.parse(sessionStorage.getItem('currentSession'));
+            if (!session) {
+                window.location.href = 'login.html';
+                return;
+            }
+
+            updateProgressStats();
+            renderTimeline();
+            renderDocuments();
+            renderNextActions();
+        }
+
+        function updateProgressStats() {
+            const completedSteps = adoptionProcess.filter(step => step.status === 'completed').length;
+            const totalSteps = adoptionProcess.length;
+            const progressPercent = Math.round((completedSteps / totalSteps) * 100);
+            
+            // Calculate days elapsed (from first completed step)
+            const firstStepDate = new Date(adoptionProcess[0].date);
+            const today = new Date();
+            const daysElapsed = Math.floor((today - firstStepDate) / (1000 * 60 * 60 * 24));
+            
+            document.getElementById('completed-steps').textContent = completedSteps;
+            document.getElementById('total-steps').textContent = totalSteps;
+            document.getElementById('progress-percent').textContent = progressPercent + '%';
+            document.getElementById('days-elapsed').textContent = daysElapsed;
+        }
+
+        function renderTimeline() {
+            const timeline = document.getElementById('process-timeline');
+            
+            timeline.innerHTML = adoptionProcess.map(step => `
+                <div class="timeline-item ${step.status}">
+                    <div class="timeline-icon">
+                        <i class="${step.icon}"></i>
+                    </div>
+                    <div class="timeline-content">
+                        <h3>${step.title}</h3>
+                        <div class="timeline-date">
+                            ${step.date ? `Date: ${new Date(step.date).toLocaleDateString()}` : 'Not yet scheduled'}
+                        </div>
+                        <p>${step.description}</p>
+                        <div class="status-badge status-${step.status}">
+                            ${step.status.replace('-', ' ').toUpperCase()}
+                        </div>
+                        ${step.documents ? `
+                            <div style="margin-top: 0.5rem; font-size: 0.9rem;">
+                                <strong>Documents:</strong> ${step.documents.join(', ')}
+                            </div>
+                        ` : ''}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function renderDocuments() {
+            const documentsList = document.getElementById('documents-list');
+            
+            documentsList.innerHTML = requiredDocuments.map(doc => `
+                <div class="document-card ${doc.status} ${doc.required ? 'required' : ''}">
+                    <div>
+                        <div style="font-weight: 600;">${doc.name}</div>
+                        <div class="status-badge status-${doc.status}" style="margin-top: 0.5rem;">
+                            ${doc.status.toUpperCase()}
+                        </div>
+                        ${doc.required ? '<div style="color: #dc3545; font-size: 0.8rem; margin-top: 0.5rem;">Required</div>' : ''}
+                    </div>
+                    <div>
+                        ${doc.status === 'completed' ? 
+                            '<i class="fas fa-check-circle" style="color: #28a745; font-size: 1.5rem;"></i>' :
+                            '<button class="btn btn-primary">Upload</button>'
+                        }
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function renderNextActions() {
+            const nextActions = document.getElementById('next-actions');
+            const currentStep = adoptionProcess.find(step => step.status === 'in-progress');
+            const nextStep = adoptionProcess.find(step => step.status === 'not-started');
+            
+            let actionsHTML = '';
+            
+            if (currentStep) {
+                actionsHTML += `
+                    <div class="step-action">
+                        <h3>Current Step: ${currentStep.title}</h3>
+                        <p>${currentStep.action}</p>
+                        <button class="btn btn-primary" style="margin-top: 0.5rem;">
+                            Take Action
+                        </button>
+                    </div>
+                `;
+            }
+            
+            if (nextStep) {
+                actionsHTML += `
+                    <div class="step-action">
+                        <h3>Next Step: ${nextStep.title}</h3>
+                        <p>Prepare for: ${nextStep.description}</p>
+                        <div style="margin-top: 0.5rem;">
+                            <strong>Required Documents:</strong> ${nextStep.documents.join(', ')}
+                        </div>
+                    </div>
+                `;
+            }
+            
+            // Add general reminders
+            actionsHTML += `
+                <div class="step-action">
+                    <h3>Important Reminders</h3>
+                    <ul style="margin-left: 1rem; margin-top: 0.5rem;">
+                        <li>Keep all documents ready and updated</li>
+                        <li>Check your email regularly for updates</li>
+                        <li>Maintain communication with your case worker</li>
+                        <li>Attend all scheduled appointments on time</li>
+                    </ul>
+                </div>
+            `;
+            
+            nextActions.innerHTML = actionsHTML;
+        }
+
+        function logout() {
+            sessionStorage.removeItem('currentSession');
+            window.location.href = 'login.html';
+        }
+
+        document.addEventListener('DOMContentLoaded', loadAdoptionProcess);
+    </script>
+</body>
+</html>

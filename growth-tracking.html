@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Growth Tracking - AdoptLink</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        .growth-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+        }
+        
+        .growth-card {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        
+        .chart-container {
+            height: 300px;
+            margin-top: 1rem;
+        }
+        
+        .milestone {
+            display: flex;
+            align-items: center;
+            padding: 1rem;
+            border-left: 4px solid #4a6fa5;
+            background: #f8f9fa;
+            margin-bottom: 0.5rem;
+            border-radius: 0 8px 8px 0;
+        }
+        
+        .milestone.achieved {
+            border-left-color: #28a745;
+            background: #d4edda;
+        }
+        
+        .milestone i {
+            margin-right: 1rem;
+            font-size: 1.2rem;
+        }
+        
+        .progress-tracker {
+            margin-top: 2rem;
+        }
+        
+        .progress-item {
+            display: flex;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+        
+        .progress-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: #e9ecef;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 1rem;
+            flex-shrink: 0;
+        }
+        
+        .progress-item.active .progress-icon {
+            background: #4a6fa5;
+            color: white;
+        }
+        
+        .progress-item.completed .progress-icon {
+            background: #28a745;
+            color: white;
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="logo">
+            <i class="fas fa-chart-line"></i>
+            <h1>AdoptLink - Growth Tracking</h1>
+        </div>
+        <div class="user-menu">
+            <a href="parent-dashboard.html" class="btn btn-secondary">
+                <i class="fas fa-arrow-left"></i> Back to Dashboard
+            </a>
+            <button class="btn btn-logout" onclick="logout()">Logout</button>
+        </div>
+    </nav>
+    
+    <div class="dashboard">
+        <div class="page-header">
+            <h1>Child Development Tracking</h1>
+            <div class="form-group" style="display: inline-block; margin-left: 2rem;">
+                <select id="child-selector" onchange="loadChildData()">
+                    <option value="">Select Child</option>
+                </select>
+            </div>
+        </div>
+        
+        <div class="growth-container">
+            <div class="growth-card">
+                <h3>Physical Growth</h3>
+                <div class="chart-container">
+                    <canvas id="physical-growth-chart"></canvas>
+                </div>
+            </div>
+            
+            <div class="growth-card">
+                <h3>Milestone Achievement</h3>
+                <div id="milestones-container">
+                    <!-- Dynamic milestones -->
+                </div>
+            </div>
+            
+            <div class="growth-card">
+                <h3>Health Records</h3>
+                <div id="health-records">
+                    <!-- Health records list -->
+                </div>
+            </div>
+            
+            <div class="growth-card">
+                <h3>Development Progress</h3>
+                <div class="progress-tracker" id="progress-tracker">
+                    <!-- Progress tracker -->
+                </div>
+            </div>
+        </div>
+        
+        <!-- Staff-only section -->
+        <div id="staff-section" style="display: none; margin-top: 2rem;">
+            <div class="growth-card">
+                <h3>Update Growth Records</h3>
+                <form id="growth-form" onsubmit="addGrowthRecord(event)">
+                    <div style="display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 1rem;">
+                        <div class="form-group">
+                            <label>Height (cm)</label>
+                            <input type="number" id="height" step="0.1" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Weight (kg)</label>
+                            <input type="number" id="weight" step="0.1" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Head Circumference (cm)</label>
+                            <input type="number" id="head-circumference" step="0.1">
+                        </div>
+                        <div class="form-group">
+                            <label>Date</label>
+                            <input type="date" id="record-date" required>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Milestones Achieved</label>
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                            <label><input type="checkbox" name="milestone" value="sitting"> Sitting without support</label>
+                            <label><input type="checkbox" name="milestone" value="crawling"> Crawling</label>
+                            <label><input type="checkbox" name="milestone" value="walking"> Walking</label>
+                            <label><input type="checkbox" name="milestone" value="talking"> First words</label>
+                            <label><input type="checkbox" name="milestone" value="potty"> Potty training</label>
+                            <label><input type="checkbox" name="milestone" value="reading"> Beginning to read</label>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Notes</label>
+                        <textarea id="growth-notes" rows="3" placeholder="Any additional observations..."></textarea>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-plus"></i> Add Growth Record
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Sample growth data
+        const growthData = {
+            'priya-1': {
+                name: 'Priya Sharma',
+                records: [
+                    { date: '2024-01-01', height: 85, weight: 11.5, headCircumference: 46.5, milestones: ['sitting', 'crawling'] },
+                    { date: '2024-02-01', height: 86.2, weight: 11.8, headCircumference: 46.7, milestones: ['walking'] },
+                    { date: '2024-03-01', height: 87.1, weight: 12.1, headCircumference: 46.9, milestones: ['talking'] }
+                ],
+                milestones: [
+                    { id: 'sitting', name: 'Sits without support', achieved: true, date: '2023-11-15' },
+                    { id: 'crawling', name: 'Crawls efficiently', achieved: true, date: '2024-01-10' },
+                    { id: 'walking', name: 'Walks independently', achieved: true, date: '2024-02-20' },
+                    { id: 'talking', name: 'Says first words', achieved: true, date: '2024-03-05' },
+                    { id: 'potty', name: 'Potty training started', achieved: false, date: null },
+                    { id: 'reading', name: 'Recognizes letters', achieved: false, date: null }
+                ]
+            },
+            'rahul-2': {
+                name: 'Rahul Kumar',
+                records: [
+                    { date: '2024-01-01', height: 110, weight: 18.5, headCircumference: 50.2, milestones: ['reading'] },
+                    { date: '2024-02-01', height: 110.8, weight: 18.8, headCircumference: 50.3, milestones: [] },
+                    { date: '2024-03-01', height: 111.5, weight: 19.2, headCircumference: 50.5, milestones: [] }
+                ],
+                milestones: [
+                    { id: 'sitting', name: 'Sits without support', achieved: true, date: '2019-08-15' },
+                    { id: 'crawling', name: 'Crawls efficiently', achieved: true, date: '2020-01-10' },
+                    { id: 'walking', name: 'Walks independently', achieved: true, date: '2020-06-20' },
+                    { id: 'talking', name: 'Says first words', achieved: true, date: '2020-03-05' },
+                    { id: 'potty', name: 'Potty training started', achieved: true, date: '2021-08-15' },
+                    { id: 'reading', name: 'Recognizes letters', achieved: true, date: '2023-11-20' }
+                ]
+            }
+        };
+
+        let physicalChart = null;
+
+        function loadGrowthTracking() {
+            const session = JSON.parse(sessionStorage.getItem('currentSession'));
+            if (!session) {
+                window.location.href = 'login.html';
+                return;
+            }
+
+            const user = session.user;
+            
+            // Show staff section if user is staff
+            if (user.type === 'staff') {
+                document.getElementById('staff-section').style.display = 'block';
+            }
+
+            // Populate child selector
+            const childSelector = document.getElementById('child-selector');
+            childSelector.innerHTML = '<option value="">Select Child</option>' +
+                Object.entries(growthData).map(([id, data]) => 
+                    `<option value="${id}">${data.name}</option>`
+                ).join('');
+
+            // Load initial data if child is selected
+            if (childSelector.value) {
+                loadChildData();
+            }
+        }
+
+        function loadChildData() {
+            const childId = document.getElementById('child-selector').value;
+            if (!childId) return;
+
+            const childData = growthData[childId];
+            renderPhysicalGrowthChart(childData);
+            renderMilestones(childData);
+            renderHealthRecords(childData);
+            renderProgressTracker(childData);
+        }
+
+        function renderPhysicalGrowthChart(childData) {
+            const ctx = document.getElementById('physical-growth-chart').getContext('2d');
+            
+            if (physicalChart) {
+                physicalChart.destroy();
+            }
+
+            const labels = childData.records.map(r => new Date(r.date).toLocaleDateString('en-US', { month: 'short' }));
+            const heightData = childData.records.map(r => r.height);
+            const weightData = childData.records.map(r => r.weight);
+
+            physicalChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: labels,
+                    datasets: [
+                        {
+                            label: 'Height (cm)',
+                            data: heightData,
+                            borderColor: '#4a6fa5',
+                            backgroundColor: 'rgba(74, 111, 165, 0.1)',
+                            tension: 0.4,
+                            yAxisID: 'y'
+                        },
+                        {
+                            label: 'Weight (kg)',
+                            data: weightData,
+                            borderColor: '#28a745',
+                            backgroundColor: 'rgba(40, 167, 69, 0.1)',
+                            tension: 0.4,
+                            yAxisID: 'y1'
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            type: 'linear',
+                            display: true,
+                            position: 'left',
+                            title: {
+                                display: true,
+                                text: 'Height (cm)'
+                            }
+                        },
+                        y1: {
+                            type: 'linear',
+                            display: true,
+                            position: 'right',
+                            title: {
+                                display: true,
+                                text: 'Weight (kg)'
+                            },
+                            grid: {
+                                drawOnChartArea: false
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        function renderMilestones(childData) {
+            const container = document.getElementById('milestones-container');
+            container.innerHTML = childData.milestones.map(milestone => `
+                <div class="milestone ${milestone.achieved ? 'achieved' : ''}">
+                    <i class="fas ${milestone.achieved ? 'fa-check-circle' : 'fa-circle'}"></i>
+                    <div>
+                        <div style="font-weight: 600;">${milestone.name}</div>
+                        ${milestone.achieved ? 
+                            `<div style="font-size: 0.8rem; color: #666;">Achieved: ${new Date(milestone.date).toLocaleDateString()}</div>` : 
+                            '<div style="font-size: 0.8rem; color: #666;">Not yet achieved</div>'
+                        }
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function renderHealthRecords(childData) {
+            const container = document.getElementById('health-records');
+            const records = childData.records.slice(-5).reverse(); // Show last 5 records
+            
+            container.innerHTML = records.map(record => `
+                <div class="milestone">
+                    <i class="fas fa-heartbeat"></i>
+                    <div>
+                        <div style="font-weight: 600;">Health Check - ${new Date(record.date).toLocaleDateString()}</div>
+                        <div style="font-size: 0.8rem; color: #666;">
+                            Height: ${record.height}cm • Weight: ${record.weight}kg • 
+                            Head: ${record.headCircumference}cm
+                        </div>
+                        ${record.milestones.length > 0 ? 
+                            `<div style="font-size: 0.8rem; color: #28a745;">
+                                Milestones: ${record.milestones.map(m => m.charAt(0).toUpperCase() + m.slice(1)).join(', ')}
+                            </div>` : ''
+                        }
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function renderProgressTracker(childData) {
+            const container = document.getElementById('progress-tracker');
+            const totalMilestones = childData.milestones.length;
+            const achievedMilestones = childData.milestones.filter(m => m.achieved).length;
+            const progressPercentage = (achievedMilestones / totalMilestones) * 100;
+            
+            container.innerHTML = `
+                <div style="text-align: center; margin-bottom: 2rem;">
+                    <div style="font-size: 2rem; font-weight: bold; color: #4a6fa5;">
+                        ${Math.round(progressPercentage)}%
+                    </div>
+                    <div style="color: #666;">Development Progress</div>
+                    <div style="background: #e9ecef; height: 10px; border-radius: 5px; margin-top: 1rem;">
+                        <div style="background: #4a6fa5; height: 100%; border-radius: 5px; width: ${progressPercentage}%"></div>
+                    </div>
+                </div>
+                
+                ${childData.milestones.map((milestone, index) => `
+                    <div class="progress-item ${milestone.achieved ? 'completed' : (index === achievedMilestones ? 'active' : '')}">
+                        <div class="progress-icon">
+                            <i class="fas ${milestone.achieved ? 'fa-check' : (index === achievedMilestones ? 'fa-spinner' : 'fa-clock')}"></i>
+                        </div>
+                        <div style="flex: 1;">
+                            <div style="font-weight: 600;">${milestone.name}</div>
+                            ${milestone.achieved ? 
+                                `<div style="font-size: 0.8rem; color: #666;">Completed</div>` :
+                                '<div style="font-size: 0.8rem; color: #666;">Pending</div>'
+                            }
+                        </div>
+                    </div>
+                `).join('')}
+            `;
+        }
+
+        function addGrowthRecord(event) {
+            event.preventDefault();
+            
+            const childId = document.getElementById('child-selector').value;
+            if (!childId) {
+                alert('Please select a child first');
+                return;
+            }
+
+            // In a real application, this would save to the database
+            alert('Growth record added successfully!');
+            document.getElementById('growth-form').reset();
+            
+            // Reload data to show new record
+            loadChildData();
+        }
+
+        function logout() {
+            sessionStorage.removeItem('currentSession');
+            window.location.href = 'login.html';
+        }
+
+        document.addEventListener('DOMContentLoaded', loadGrowthTracking);
+    </script>
+</body>
+</html>

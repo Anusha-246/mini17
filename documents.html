@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document Management - AdoptLink</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* Reuse previous styles and add document-specific styles */
+        .documents-container {
+            display: grid;
+            grid-template-columns: 1fr 2fr;
+            gap: 2rem;
+        }
+        
+        .upload-section {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            height: fit-content;
+        }
+        
+        .documents-list {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        
+        .document-category {
+            margin-bottom: 2rem;
+        }
+        
+        .document-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem;
+            border: 1px solid #e9ecef;
+            border-radius: 8px;
+            margin-bottom: 0.5rem;
+        }
+        
+        .document-info {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+        
+        .document-icon {
+            font-size: 1.5rem;
+            color: #4a6fa5;
+        }
+        
+        .document-status {
+            padding: 0.3rem 0.8rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+        
+        .status-pending { background: #fff3cd; color: #856404; }
+        .status-approved { background: #d4edda; color: #155724; }
+        .status-rejected { background: #f8d7da; color: #721c24; }
+        
+        .upload-area {
+            border: 2px dashed #ddd;
+            border-radius: 8px;
+            padding: 2rem;
+            text-align: center;
+            margin-bottom: 1rem;
+            cursor: pointer;
+            transition: border-color 0.3s;
+        }
+        
+        .upload-area:hover {
+            border-color: #4a6fa5;
+        }
+        
+        .upload-area i {
+            font-size: 3rem;
+            color: #4a6fa5;
+            margin-bottom: 1rem;
+        }
+        
+        .progress-bar {
+            width: 100%;
+            height: 6px;
+            background: #e9ecef;
+            border-radius: 3px;
+            margin-top: 1rem;
+            overflow: hidden;
+        }
+        
+        .progress {
+            height: 100%;
+            background: #4a6fa5;
+            width: 0%;
+            transition: width 0.3s;
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="logo">
+            <i class="fas fa-file-alt"></i>
+            <h1>AdoptLink - Document Management</h1>
+        </div>
+        <div class="user-menu">
+            <a href="parent-dashboard.html" class="btn btn-secondary">
+                <i class="fas fa-arrow-left"></i> Back to Dashboard
+            </a>
+            <button class="btn btn-logout" onclick="logout()">Logout</button>
+        </div>
+    </nav>
+    
+    <div class="dashboard">
+        <div class="page-header">
+            <h1>Document Management</h1>
+            <div class="document-stats">
+                <span id="uploaded-count">0 uploaded</span> • 
+                <span id="approved-count">0 approved</span> • 
+                <span id="pending-count">0 pending</span>
+            </div>
+        </div>
+        
+        <div class="documents-container">
+            <div class="upload-section">
+                <h3>Upload New Document</h3>
+                <div class="upload-area" id="upload-area" onclick="document.getElementById('file-input').click()">
+                    <i class="fas fa-cloud-upload-alt"></i>
+                    <p>Click to upload or drag and drop</p>
+                    <small>PDF, JPG, PNG up to 10MB</small>
+                </div>
+                <input type="file" id="file-input" style="display: none;" onchange="handleFileSelect(event)">
+                
+                <div class="form-group">
+                    <label>Document Type</label>
+                    <select id="doc-type">
+                        <option value="">Select document type</option>
+                        <option value="identity">Identity Proof</option>
+                        <option value="address">Address Proof</option>
+                        <option value="income">Income Certificate</option>
+                        <option value="medical">Medical Certificate</option>
+                        <option value="marriage">Marriage Certificate</option>
+                        <option value="home-study">Home Study Report</option>
+                        <option value="carings">CARINGS Registration</option>
+                        <option value="other">Other</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label>Description (Optional)</label>
+                    <input type="text" id="doc-description" placeholder="Brief description of the document">
+                </div>
+                
+                <div class="progress-bar">
+                    <div class="progress" id="upload-progress"></div>
+                </div>
+                
+                <button class="btn btn-primary" style="width: 100%; margin-top: 1rem;" onclick="uploadDocument()" id="upload-btn">
+                    <i class="fas fa-upload"></i> Upload Document
+                </button>
+            </div>
+            
+            <div class="documents-list">
+                <h3>Your Documents</h3>
+                <div id="documents-container">
+                    <!-- Dynamic document list -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const requiredDocuments = [
+            { type: 'identity', name: 'Identity Proof (Aadhar/Passport)', required: true },
+            { type: 'address', name: 'Address Proof', required: true },
+            { type: 'income', name: 'Income Certificate', required: true },
+            { type: 'medical', name: 'Medical Fitness Certificate', required: true },
+            { type: 'marriage', name: 'Marriage Certificate (if applicable)', required: false },
+            { type: 'home-study', name: 'Home Study Report', required: true },
+            { type: 'carings', name: 'CARINGS Registration', required: true }
+        ];
+
+        function loadDocuments() {
+            const session = JSON.parse(sessionStorage.getItem('currentSession'));
+            if (!session) {
+                window.location.href = 'login.html';
+                return;
+            }
+
+            const user = session.user;
+            const userDocs = JSON.parse(localStorage.getItem(`user_${user.id}_documents`)) || [];
+            
+            updateStats(userDocs);
+            renderDocuments(userDocs);
+        }
+
+        function updateStats(documents) {
+            const uploaded = documents.length;
+            const approved = documents.filter(doc => doc.status === 'approved').length;
+            const pending = documents.filter(doc => doc.status === 'pending').length;
+            
+            document.getElementById('uploaded-count').textContent = `${uploaded} uploaded`;
+            document.getElementById('approved-count').textContent = `${approved} approved`;
+            document.getElementById('pending-count').textContent = `${pending} pending`;
+        }
+
+        function renderDocuments(documents) {
+            const container = document.getElementById('documents-container');
+            
+            if (documents.length === 0) {
+                container.innerHTML = `
+                    <div style="text-align: center; padding: 3rem; color: #666;">
+                        <i class="fas fa-folder-open" style="font-size: 3rem; margin-bottom: 1rem;"></i>
+                        <p>No documents uploaded yet</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            // Group documents by category
+            const docsByCategory = {};
+            documents.forEach(doc => {
+                if (!docsByCategory[doc.type]) {
+                    docsByCategory[doc.type] = [];
+                }
+                docsByCategory[doc.type].push(doc);
+            });
+            
+            container.innerHTML = Object.entries(docsByCategory).map(([type, docs]) => {
+                const categoryInfo = requiredDocuments.find(d => d.type === type) || { name: type };
+                return `
+                    <div class="document-category">
+                        <h4>${categoryInfo.name}</h4>
+                        ${docs.map(doc => `
+                            <div class="document-item">
+                                <div class="document-info">
+                                    <div class="document-icon">
+                                        <i class="fas fa-file-pdf"></i>
+                                    </div>
+                                    <div>
+                                        <div style="font-weight: 600;">${doc.name}</div>
+                                        <div style="font-size: 0.8rem; color: #666;">
+                                            Uploaded: ${new Date(doc.uploadDate).toLocaleDateString()} • 
+                                            Size: ${formatFileSize(doc.size)}
+                                        </div>
+                                        ${doc.description ? `<div style="font-size: 0.8rem; color: #666;">${doc.description}</div>` : ''}
+                                    </div>
+                                </div>
+                                <div>
+                                    <span class="document-status status-${doc.status}">
+                                        ${doc.status.charAt(0).toUpperCase() + doc.status.slice(1)}
+                                    </span>
+                                    <button class="btn btn-secondary" style="margin-left: 0.5rem;" onclick="downloadDocument('${doc.id}')">
+                                        <i class="fas fa-download"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function handleFileSelect(event) {
+            const file = event.target.files[0];
+            if (file) {
+                document.getElementById('upload-area').innerHTML = `
+                    <i class="fas fa-file"></i>
+                    <p>${file.name}</p>
+                    <small>${formatFileSize(file.size)}</small>
+                `;
+            }
+        }
+
+        function uploadDocument() {
+            const fileInput = document.getElementById('file-input');
+            const docType = document.getElementById('doc-type').value;
+            const description = document.getElementById('doc-description').value;
+            const file = fileInput.files[0];
+            
+            if (!file || !docType) {
+                alert('Please select a file and document type');
+                return;
+            }
+            
+            if (file.size > 10 * 1024 * 1024) {
+                alert('File size must be less than 10MB');
+                return;
+            }
+            
+            // Simulate upload progress
+            const progressBar = document.getElementById('upload-progress');
+            const uploadBtn = document.getElementById('upload-btn');
+            uploadBtn.disabled = true;
+            uploadBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Uploading...';
+            
+            let progress = 0;
+            const interval = setInterval(() => {
+                progress += 10;
+                progressBar.style.width = `${progress}%`;
+                
+                if (progress >= 100) {
+                    clearInterval(interval);
+                    saveDocument(file, docType, description);
+                    progressBar.style.width = '0%';
+                    uploadBtn.disabled = false;
+                    uploadBtn.innerHTML = '<i class="fas fa-upload"></i> Upload Document';
+                    resetUploadForm();
+                }
+            }, 100);
+        }
+
+        function saveDocument(file, type, description) {
+            const session = JSON.parse(sessionStorage.getItem('currentSession'));
+            const user = session.user;
+            
+            const document = {
+                id: Date.now().toString(),
+                name: file.name,
+                type: type,
+                description: description,
+                size: file.size,
+                uploadDate: new Date().toISOString(),
+                status: 'pending',
+                uploadedBy: user.id
+            };
+            
+            const userDocs = JSON.parse(localStorage.getItem(`user_${user.id}_documents`)) || [];
+            userDocs.push(document);
+            localStorage.setItem(`user_${user.id}_documents`, JSON.stringify(userDocs));
+            
+            loadDocuments();
+            alert('Document uploaded successfully!');
+        }
+
+        function downloadDocument(docId) {
+            const session = JSON.parse(sessionStorage.getItem('currentSession'));
+            const user = session.user;
+            const userDocs = JSON.parse(localStorage.getItem(`user_${user.id}_documents`)) || [];
+            const doc = userDocs.find(d => d.id === docId);
+            
+            if (doc) {
+                alert(`Downloading ${doc.name}...\n\nIn a real application, this would download the actual file.`);
+                // In real implementation: window.location.href = doc.url;
+            }
+        }
+
+        function formatFileSize(bytes) {
+            if (bytes === 0) return '0 Bytes';
+            const k = 1024;
+            const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+            const i = Math.floor(Math.log(bytes) / Math.log(k));
+            return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+        }
+
+        function resetUploadForm() {
+            document.getElementById('upload-area').innerHTML = `
+                <i class="fas fa-cloud-upload-alt"></i>
+                <p>Click to upload or drag and drop</p>
+                <small>PDF, JPG, PNG up to 10MB</small>
+            `;
+            document.getElementById('file-input').value = '';
+            document.getElementById('doc-type').value = '';
+            document.getElementById('doc-description').value = '';
+        }
+
+        function logout() {
+            sessionStorage.removeItem('currentSession');
+            window.location.href = 'login.html';
+        }
+
+        document.addEventListener('DOMContentLoaded', loadDocuments);
+    </script>
+</body>
+</html>

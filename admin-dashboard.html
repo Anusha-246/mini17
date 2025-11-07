@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - AdoptLink</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .navbar {
+            background: linear-gradient(135deg, #e74c3c, #c0392b);
+        }
+        
+        .welcome-banner {
+            background: linear-gradient(135deg, #e74c3c, #c0392b);
+        }
+        
+        .stat-card i {
+            color: #e74c3c;
+        }
+        
+        .module-card i {
+            color: #e74c3c;
+        }
+        
+        .btn {
+            background: #e74c3c;
+        }
+        
+        .admin-panel {
+            background: white;
+            border-radius: 10px;
+            padding: 1.5rem;
+            margin-top: 2rem;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="logo">
+            <i class="fas fa-user-shield"></i>
+            <h1>AdoptLink - Admin Portal</h1>
+        </div>
+        <div class="user-menu">
+            <span id="user-greeting">Welcome, Admin</span>
+            <button class="btn btn-logout" onclick="logout()">Logout</button>
+        </div>
+    </nav>
+    
+    <div class="dashboard">
+        <div class="welcome-banner">
+            <h1>System Administration</h1>
+            <p>Manage users, system settings, and overall platform</p>
+        </div>
+        
+        <div class="stats-grid">
+            <div class="stat-card">
+                <i class="fas fa-users"></i>
+                <h3>Total Users</h3>
+                <p id="total-users">0</p>
+            </div>
+            <div class="stat-card">
+                <i class="fas fa-orphanage"></i>
+                <h3>Orphanages</h3>
+                <p id="orphanages-count">0</p>
+            </div>
+            <div class="stat-card">
+                <i class="fas fa-chart-line"></i>
+                <h3>Active Adoptions</h3>
+                <p id="active-adoptions">0</p>
+            </div>
+            <div class="stat-card">
+                <i class="fas fa-cog"></i>
+                <h3>System Health</h3>
+                <p id="system-health">100%</p>
+            </div>
+        </div>
+        
+        <div class="admin-panel">
+            <h2>User Management</h2>
+            <div class="table">
+                <table style="width: 100%;">
+                    <thead>
+                        <tr>
+                            <th>Name</th>
+                            <th>Email</th>
+                            <th>Type</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="users-table">
+                        <!-- Dynamic content -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        
+        <div class="modules-grid">
+            <a href="system-settings.html" class="module-card">
+                <i class="fas fa-cog"></i>
+                <h3>System Settings</h3>
+                <p>Configure platform settings and preferences</p>
+            </a>
+            
+            <a href="audit-logs.html" class="module-card">
+                <i class="fas fa-clipboard-list"></i>
+                <h3>Audit Logs</h3>
+                <p>View system activity and user actions</p>
+            </a>
+            
+            <a href="reports-analytics.html" class="module-card">
+                <i class="fas fa-chart-pie"></i>
+                <h3>Reports & Analytics</h3>
+                <p>Comprehensive system analytics and reports</p>
+            </a>
+            
+            <a href="backup-restore.html" class="module-card">
+                <i class="fas fa-database"></i>
+                <h3>Backup & Restore</h3>
+                <p>Manage data backups and system recovery</p>
+            </a>
+        </div>
+    </div>
+
+    <script>
+        function loadAdminData() {
+            const session = JSON.parse(sessionStorage.getItem('currentSession'));
+            if (!session || session.user.type !== 'admin') {
+                window.location.href = 'login.html';
+                return;
+            }
+            
+            const user = session.user;
+            document.getElementById('user-greeting').textContent = `Welcome, ${user.name}`;
+            
+            // Load all users for management
+            const storedUsers = JSON.parse(localStorage.getItem('adoptlink_users')) || [];
+            
+            document.getElementById('total-users').textContent = storedUsers.length;
+            document.getElementById('orphanages-count').textContent = storedUsers.filter(u => u.type === 'staff').length;
+            document.getElementById('active-adoptions').textContent = '0'; // Would come from actual data
+            document.getElementById('system-health').textContent = '100%';
+            
+            // Populate users table
+            const table = document.getElementById('users-table');
+            table.innerHTML = storedUsers.map(user => `
+                <tr>
+                    <td>${user.name}</td>
+                    <td>${user.email}</td>
+                    <td>${user.type}</td>
+                    <td>${user.verified ? 'Verified' : 'Pending'}</td>
+                    <td>
+                        <button class="btn" onclick="editUser(${user.id})">Edit</button>
+                        ${user.type !== 'admin' ? `<button class="btn btn-logout" onclick="deleteUser(${user.id})">Delete</button>` : ''}
+                    </td>
+                </tr>
+            `).join('');
+        }
+        
+        function editUser(userId) {
+            alert(`Editing user ${userId}`);
+            // In real implementation, open user edit modal
+        }
+        
+        function deleteUser(userId) {
+            if (confirm('Are you sure you want to delete this user?')) {
+                const storedUsers = JSON.parse(localStorage.getItem('adoptlink_users')) || [];
+                const updatedUsers = storedUsers.filter(u => u.id !== userId);
+                localStorage.setItem('adoptlink_users', JSON.stringify(updatedUsers));
+                loadAdminData(); // Refresh the table
+            }
+        }
+        
+        function logout() {
+            sessionStorage.removeItem('currentSession');
+            window.location.href = 'login.html';
+        }
+        
+        document.addEventListener('DOMContentLoaded', loadAdminData);
+    </script>
+</body>
+</html>

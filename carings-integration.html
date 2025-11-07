@@ -1,0 +1,601 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CARINGS Integration - AdoptLink</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: #f5f6fa;
+            min-height: 100vh;
+        }
+        
+        .navbar {
+            background: white;
+            padding: 1rem 2rem;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: #2c3e50;
+        }
+        
+        .logo i {
+            font-size: 24px;
+            color: #4a6fa5;
+        }
+        
+        .user-menu {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .dashboard {
+            padding: 2rem;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        .page-header {
+            margin-bottom: 2rem;
+        }
+        
+        .govt-banner {
+            background: linear-gradient(135deg, #ff6b6b, #ee5a24);
+            color: white;
+            padding: 2rem;
+            border-radius: 15px;
+            margin-bottom: 2rem;
+            text-align: center;
+        }
+        
+        .integration-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+        
+        .integration-card {
+            background: white;
+            padding: 2rem;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+        
+        .integration-card i {
+            font-size: 3rem;
+            color: #4a6fa5;
+            margin-bottom: 1rem;
+        }
+        
+        .status-section {
+            background: white;
+            padding: 2rem;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            margin-bottom: 2rem;
+        }
+        
+        .status-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-top: 1.5rem;
+        }
+        
+        .status-item {
+            padding: 1.5rem;
+            border-radius: 10px;
+            border-left: 4px solid #e9ecef;
+        }
+        
+        .status-item.completed {
+            border-left-color: #28a745;
+            background: #f8fff9;
+        }
+        
+        .status-item.pending {
+            border-left-color: #ffc107;
+            background: #fffbf0;
+        }
+        
+        .status-item.not-started {
+            border-left-color: #6c757d;
+            background: #f8f9fa;
+        }
+        
+        .documents-section {
+            background: white;
+            padding: 2rem;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            margin-bottom: 2rem;
+        }
+        
+        .documents-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1rem;
+            margin-top: 1.5rem;
+        }
+        
+        .document-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem;
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+        }
+        
+        .document-item.verified {
+            border-color: #28a745;
+            background: #f8fff9;
+        }
+        
+        .document-item.pending {
+            border-color: #ffc107;
+            background: #fffbf0;
+        }
+        
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-block;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+        
+        .btn-primary {
+            background: #4a6fa5;
+            color: white;
+        }
+        
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+        }
+        
+        .btn-success {
+            background: #28a745;
+            color: white;
+        }
+        
+        .btn-warning {
+            background: #ffc107;
+            color: #212529;
+        }
+        
+        .btn-logout {
+            background: #e74c3c;
+            color: white;
+        }
+        
+        .btn-govt {
+            background: #ee5a24;
+            color: white;
+            padding: 15px 30px;
+            font-size: 1.1rem;
+        }
+        
+        .sync-status {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-top: 1rem;
+            padding: 1rem;
+            border-radius: 8px;
+            background: #e7f1ff;
+        }
+        
+        .sync-status.synced {
+            background: #d4edda;
+        }
+        
+        .sync-status.pending {
+            background: #fff3cd;
+        }
+        
+        .progress-bar {
+            flex: 1;
+            height: 8px;
+            background: #e9ecef;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+        
+        .progress {
+            height: 100%;
+            background: #4a6fa5;
+            transition: width 0.3s;
+        }
+        
+        .help-section {
+            background: white;
+            padding: 2rem;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+        
+        .faq-item {
+            margin-bottom: 1rem;
+            border: 1px solid #e9ecef;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+        
+        .faq-question {
+            padding: 1rem;
+            background: #f8f9fa;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-weight: 600;
+        }
+        
+        .faq-answer {
+            padding: 1rem;
+            display: none;
+            border-top: 1px solid #e9ecef;
+        }
+        
+        .faq-item.active .faq-answer {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="logo">
+            <i class="fas fa-external-link-alt"></i>
+            <h1>AdoptLink - CARINGS Integration</h1>
+        </div>
+        <div class="user-menu">
+            <a href="parent-dashboard.html" class="btn btn-secondary">
+                <i class="fas fa-arrow-left"></i> Back to Dashboard
+            </a>
+            <button class="btn btn-logout" onclick="logout()">Logout</button>
+        </div>
+    </nav>
+    
+    <div class="dashboard">
+        <div class="page-header">
+            <h1>CARINGS Government Portal Integration</h1>
+            <p>Seamless connection with the official Child Adoption Resource Information and Guidance System</p>
+        </div>
+        
+        <div class="govt-banner">
+            <h2><i class="fas fa-shield-alt"></i> Official Government Portal</h2>
+            <p>CARINGS is the central adoption resource system by Ministry of Women & Child Development</p>
+            <a href="https://carings.wcd.gov.in/" target="_blank" class="btn btn-govt" style="margin-top: 1rem;">
+                <i class="fas fa-external-link-alt"></i> Visit CARINGS Portal
+            </a>
+        </div>
+        
+        <div class="integration-cards">
+            <div class="integration-card">
+                <i class="fas fa-sync-alt"></i>
+                <h3>Data Synchronization</h3>
+                <p>Automatic sync with CARINGS database</p>
+                <div class="sync-status synced">
+                    <i class="fas fa-check-circle" style="color: #28a745;"></i>
+                    <span>Last synced: Today, 10:30 AM</span>
+                    <div class="progress-bar">
+                        <div class="progress" style="width: 100%;"></div>
+                    </div>
+                </div>
+                <button class="btn btn-primary" style="margin-top: 1rem;" onclick="syncData()">
+                    <i class="fas fa-sync"></i> Sync Now
+                </button>
+            </div>
+            
+            <div class="integration-card">
+                <i class="fas fa-user-check"></i>
+                <h3>Profile Verification</h3>
+                <p>CARINGS profile status and verification</p>
+                <div class="status-badge" style="background: #d4edda; color: #155724; padding: 0.5rem 1rem; border-radius: 20px; margin: 1rem 0;">
+                    <i class="fas fa-check"></i> Verified
+                </div>
+                <button class="btn btn-secondary" onclick="checkVerification()">
+                    Check Status
+                </button>
+            </div>
+            
+            <div class="integration-card">
+                <i class="fas fa-file-export"></i>
+                <h3>Document Submission</h3>
+                <p>Submit documents directly to CARINGS</p>
+                <div style="margin: 1rem 0;">
+                    <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
+                        <span>Submitted: 8/10</span>
+                        <span>80%</span>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress" style="width: 80%;"></div>
+                    </div>
+                </div>
+                <button class="btn btn-success" onclick="submitDocuments()">
+                    <i class="fas fa-upload"></i> Submit Documents
+                </button>
+            </div>
+        </div>
+        
+        <div class="status-section">
+            <h2>CARINGS Application Status</h2>
+            <p>Track your official government adoption application progress</p>
+            
+            <div class="status-grid">
+                <div class="status-item completed">
+                    <h4><i class="fas fa-user-plus"></i> Registration</h4>
+                    <p>CARINGS account created and verified</p>
+                    <div style="color: #28a745; margin-top: 0.5rem;">
+                        <i class="fas fa-check"></i> Completed
+                    </div>
+                </div>
+                
+                <div class="status-item completed">
+                    <h4><i class="fas fa-file-alt"></i> Document Upload</h4>
+                    <p>Initial documents submitted</p>
+                    <div style="color: #28a745; margin-top: 0.5rem;">
+                        <i class="fas fa-check"></i> Completed
+                    </div>
+                </div>
+                
+                <div class="status-item pending">
+                    <h4><i class="fas fa-home"></i> Home Study</h4>
+                    <p>Home study report under review</p>
+                    <div style="color: #856404; margin-top: 0.5rem;">
+                        <i class="fas fa-clock"></i> In Progress
+                    </div>
+                </div>
+                
+                <div class="status-item not-started">
+                    <h4><i class="fas fa-child"></i> Child Referral</h4>
+                    <p>Awaiting child proposal</p>
+                    <div style="color: #6c757d; margin-top: 0.5rem;">
+                        <i class="fas fa-hourglass-start"></i> Not Started
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="documents-section">
+            <h2>CARINGS Document Status</h2>
+            <p>Track submission and verification status of your documents</p>
+            
+            <div class="documents-grid">
+                <div class="document-item verified">
+                    <div>
+                        <h4>Aadhar Card</h4>
+                        <p style="color: #28a745; font-size: 0.9rem;">
+                            <i class="fas fa-check"></i> Verified
+                        </p>
+                    </div>
+                    <button class="btn btn-secondary">View</button>
+                </div>
+                
+                <div class="document-item verified">
+                    <div>
+                        <h4>PAN Card</h4>
+                        <p style="color: #28a745; font-size: 0.9rem;">
+                            <i class="fas fa-check"></i> Verified
+                        </p>
+                    </div>
+                    <button class="btn btn-secondary">View</button>
+                </div>
+                
+                <div class="document-item verified">
+                    <div>
+                        <h4>Income Certificate</h4>
+                        <p style="color: #28a745; font-size: 0.9rem;">
+                            <i class="fas fa-check"></i> Verified
+                        </p>
+                    </div>
+                    <button class="btn btn-secondary">View</button>
+                </div>
+                
+                <div class="document-item pending">
+                    <div>
+                        <h4>Home Study Report</h4>
+                        <p style="color: #856404; font-size: 0.9rem;">
+                            <i class="fas fa-clock"></i> Under Review
+                        </p>
+                    </div>
+                    <button class="btn btn-warning">Upload</button>
+                </div>
+                
+                <div class="document-item pending">
+                    <div>
+                        <h4>Medical Certificate</h4>
+                        <p style="color: #856404; font-size: 0.9rem;">
+                            <i class="fas fa-clock"></i> Pending
+                        </p>
+                    </div>
+                    <button class="btn btn-warning">Upload</button>
+                </div>
+            </div>
+        </div>
+        
+        <div class="help-section">
+            <h2>CARINGS Help & Resources</h2>
+            
+            <div class="faq-item">
+                <div class="faq-question" onclick="toggleFAQ(this)">
+                    What is CARINGS?
+                    <i class="fas fa-chevron-down"></i>
+                </div>
+                <div class="faq-answer">
+                    CARINGS (Child Adoption Resource Information and Guidance System) is the official online platform for adoption in India, managed by the Central Adoption Resource Authority (CARA).
+                </div>
+            </div>
+            
+            <div class="faq-item">
+                <div class="faq-question" onclick="toggleFAQ(this)">
+                    How does AdoptLink integrate with CARINGS?
+                    <i class="fas fa-chevron-down"></i>
+                </div>
+                <div class="faq-answer">
+                    AdoptLink synchronizes your data with CARINGS, tracks your application status, and helps you manage documents required for the official adoption process.
+                </div>
+            </div>
+            
+            <div class="faq-item">
+                <div class="faq-question" onclick="toggleFAQ(this)">
+                    What documents are required for CARINGS registration?
+                    <i class="fas fa-chevron-down"></i>
+                </div>
+                <div class="faq-answer">
+                    Required documents include: Aadhar Card, PAN Card, Address Proof, Income Certificate, Marriage Certificate (if applicable), Medical Fitness Certificate, and recent photographs.
+                </div>
+            </div>
+            
+            <div class="faq-item">
+                <div class="faq-question" onclick="toggleFAQ(this)">
+                    How long does the CARINGS approval process take?
+                    <i class="fas fa-chevron-down"></i>
+                </div>
+                <div class="faq-answer">
+                    The timeline varies, but typically takes 3-6 months from registration to child referral, depending on document verification and home study completion.
+                </div>
+            </div>
+            
+            <div style="text-align: center; margin-top: 2rem;">
+                <h3>Need Help with CARINGS?</h3>
+                <p>Contact CARINGS helpline or visit the official portal for assistance</p>
+                <div style="display: flex; gap: 1rem; justify-content: center; margin-top: 1rem;">
+                    <button class="btn btn-primary">
+                        <i class="fas fa-phone"></i> Helpline: 1800-111-111
+                    </button>
+                    <button class="btn btn-secondary">
+                        <i class="fas fa-envelope"></i> Email Support
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function loadCARINGSIntegration() {
+            const session = JSON.parse(sessionStorage.getItem('currentSession'));
+            if (!session) {
+                window.location.href = 'login.html';
+                return;
+            }
+
+            // Load user's CARINGS integration data
+            const caringsData = JSON.parse(localStorage.getItem('carings_integration')) || {
+                lastSync: new Date().toISOString(),
+                profileStatus: 'verified',
+                documentsSubmitted: 8,
+                totalDocuments: 10,
+                applicationStatus: 'home-study'
+            };
+
+            updateIntegrationStatus(caringsData);
+        }
+
+        function updateIntegrationStatus(data) {
+            // Update last sync time
+            const lastSyncElement = document.querySelector('.sync-status span');
+            if (lastSyncElement) {
+                lastSyncElement.textContent = `Last synced: ${new Date(data.lastSync).toLocaleString()}`;
+            }
+
+            // Update document progress
+            const progressElement = document.querySelector('.progress');
+            if (progressElement) {
+                const percentage = (data.documentsSubmitted / data.totalDocuments) * 100;
+                progressElement.style.width = `${percentage}%`;
+            }
+
+            // Update document count
+            const docCountElement = document.querySelector('.documents-grid').previousElementSibling;
+            if (docCountElement) {
+                docCountElement.querySelector('span').textContent = `Submitted: ${data.documentsSubmitted}/${data.totalDocuments}`;
+            }
+        }
+
+        function syncData() {
+            const syncBtn = document.querySelector('.integration-card .btn-primary');
+            const originalText = syncBtn.innerHTML;
+            
+            syncBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Syncing...';
+            syncBtn.disabled = true;
+            
+            // Simulate API call
+            setTimeout(() => {
+                const newData = {
+                    lastSync: new Date().toISOString(),
+                    profileStatus: 'verified',
+                    documentsSubmitted: 9, // Simulate one more document submitted
+                    totalDocuments: 10,
+                    applicationStatus: 'home-study'
+                };
+                
+                localStorage.setItem('carings_integration', JSON.stringify(newData));
+                updateIntegrationStatus(newData);
+                
+                syncBtn.innerHTML = originalText;
+                syncBtn.disabled = false;
+                
+                alert('Data synchronized successfully with CARINGS!');
+            }, 2000);
+        }
+
+        function checkVerification() {
+            alert('Your CARINGS profile is verified and active. All documents are in order.');
+        }
+
+        function submitDocuments() {
+            alert('Opening document submission portal...\n\nIn a real application, this would redirect to CARINGS document upload section.');
+        }
+
+        function toggleFAQ(element) {
+            const faqItem = element.parentElement;
+            faqItem.classList.toggle('active');
+            
+            const icon = element.querySelector('i');
+            if (faqItem.classList.contains('active')) {
+                icon.className = 'fas fa-chevron-up';
+            } else {
+                icon.className = 'fas fa-chevron-down';
+            }
+        }
+
+        function logout() {
+            sessionStorage.removeItem('currentSession');
+            window.location.href = 'login.html';
+        }
+
+        document.addEventListener('DOMContentLoaded', loadCARINGSIntegration);
+
+        // Initialize FAQ functionality
+        document.querySelectorAll('.faq-question').forEach(question => {
+            question.addEventListener('click', function() {
+                toggleFAQ(this);
+            });
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Child Profiles - AdoptLink</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: #f5f6fa;
+            min-height: 100vh;
+        }
+        
+        .navbar {
+            background: white;
+            padding: 1rem 2rem;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: #2c3e50;
+        }
+        
+        .logo i {
+            font-size: 24px;
+            color: #4a6fa5;
+        }
+        
+        .user-menu {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .dashboard {
+            padding: 2rem;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+        }
+        
+        .filters {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 10px;
+            margin-bottom: 2rem;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        
+        .filter-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+        }
+        
+        .children-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 1.5rem;
+        }
+        
+        .child-card {
+            background: white;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            transition: transform 0.3s;
+        }
+        
+        .child-card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .child-image {
+            height: 200px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 4rem;
+        }
+        
+        .child-info {
+            padding: 1.5rem;
+        }
+        
+        .child-name {
+            font-size: 1.3rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            color: #2c3e50;
+        }
+        
+        .child-details {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+        }
+        
+        .detail {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: #666;
+            font-size: 0.9rem;
+        }
+        
+        .status {
+            display: inline-block;
+            padding: 0.3rem 0.8rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+        
+        .status-available { background: #d4edda; color: #155724; }
+        .status-pending { background: #fff3cd; color: #856404; }
+        .status-adopted { background: #f8d7da; color: #721c24; }
+        
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-block;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+        
+        .btn-primary {
+            background: #4a6fa5;
+            color: white;
+        }
+        
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+        }
+        
+        .btn-success {
+            background: #28a745;
+            color: white;
+        }
+        
+        .btn-logout {
+            background: #e74c3c;
+            color: white;
+        }
+        
+        .form-group {
+            margin-bottom: 1rem;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+            color: #333;
+        }
+        
+        .form-group select, .form-group input {
+            width: 100%;
+            padding: 0.75rem;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            font-size: 1rem;
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .modal-content {
+            background: white;
+            padding: 2rem;
+            border-radius: 15px;
+            width: 90%;
+            max-width: 600px;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+        
+        .modal-header {
+            display: flex;
+            justify-content: between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+        
+        .close {
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: #666;
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="logo">
+            <i class="fas fa-child"></i>
+            <h1>AdoptLink - Child Profiles</h1>
+        </div>
+        <div class="user-menu">
+            <a href="parent-dashboard.html" class="btn btn-secondary">
+                <i class="fas fa-arrow-left"></i> Back to Dashboard
+            </a>
+            <button class="btn btn-logout" onclick="logout()">Logout</button>
+        </div>
+    </nav>
+    
+    <div class="dashboard">
+        <div class="page-header">
+            <h1>Available Children for Adoption</h1>
+            <div id="user-specific-actions">
+                <!-- Dynamic buttons based on user type -->
+            </div>
+        </div>
+        
+        <div class="filters">
+            <h3 style="margin-bottom: 1rem;">Filter Children</h3>
+            <div class="filter-grid">
+                <div class="form-group">
+                    <label>Age Range</label>
+                    <select id="age-filter">
+                        <option value="">Any Age</option>
+                        <option value="0-2">0-2 years</option>
+                        <option value="3-5">3-5 years</option>
+                        <option value="6-8">6-8 years</option>
+                        <option value="9-12">9-12 years</option>
+                        <option value="13+">13+ years</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label>Gender</label>
+                    <select id="gender-filter">
+                        <option value="">Any Gender</option>
+                        <option value="male">Male</option>
+                        <option value="female">Female</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label>Special Needs</label>
+                    <select id="needs-filter">
+                        <option value="">Any</option>
+                        <option value="none">No Special Needs</option>
+                        <option value="physical">Physical Disabilities</option>
+                        <option value="medical">Medical Conditions</option>
+                        <option value="developmental">Developmental</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label>Status</label>
+                    <select id="status-filter">
+                        <option value="available">Available</option>
+                        <option value="all">All Status</option>
+                        <option value="pending">Pending</option>
+                        <option value="adopted">Adopted</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+        
+        <div class="children-grid" id="children-container">
+            <!-- Dynamic child cards will be inserted here -->
+        </div>
+    </div>
+
+    <!-- Child Detail Modal -->
+    <div id="child-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Child Profile Details</h2>
+                <span class="close" onclick="closeModal()">&times;</span>
+            </div>
+            <div id="child-modal-content">
+                <!-- Dynamic content -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Sample child data
+        const childrenData = [
+            {
+                id: 1,
+                name: "Priya Sharma",
+                age: 3,
+                gender: "female",
+                location: "Delhi Orphanage",
+                specialNeeds: "none",
+                status: "available",
+                story: "Priya is a cheerful and energetic 3-year-old who loves singing and dancing. She has been in our care for 1 year.",
+                interests: "Dancing, Music, Playing with dolls",
+                health: "Good overall health, up-to-date on vaccinations",
+                joinedDate: "2023-01-15",
+                image: "👧"
+            },
+            {
+                id: 2,
+                name: "Rahul Kumar",
+                age: 6,
+                gender: "male",
+                location: "Mumbai Children's Home",
+                specialNeeds: "developmental",
+                status: "available",
+                story: "Rahul is a bright and curious boy who enjoys puzzles and building blocks. He needs extra support with speech development.",
+                interests: "Puzzles, Building blocks, Story books",
+                health: "Speech therapy ongoing, otherwise healthy",
+                joinedDate: "2022-08-20",
+                image: "👦"
+            },
+            {
+                id: 3,
+                name: "Anjali Patel",
+                age: 2,
+                gender: "female",
+                location: "Bangalore Care Center",
+                specialNeeds: "medical",
+                status: "pending",
+                story: "Anjali is a sweet toddler who was born with a heart condition. She's responding well to treatment and is full of love.",
+                interests: "Soft toys, Music, Outdoor play",
+                health: "Congenital heart condition - stable with medication",
+                joinedDate: "2023-03-10",
+                image: "👶"
+            },
+            {
+                id: 4,
+                name: "Vikram Singh",
+                age: 8,
+                gender: "male",
+                location: "Kolkata Orphanage",
+                specialNeeds: "none",
+                status: "available",
+                story: "Vikram is an active and sports-loving boy who dreams of becoming a cricket player. He's good at studies and makes friends easily.",
+                interests: "Cricket, Drawing, Mathematics",
+                health: "Excellent health, athletic build",
+                joinedDate: "2021-11-05",
+                image: "🧑"
+            },
+            {
+                id: 5,
+                name: "Sneha Reddy",
+                age: 4,
+                gender: "female",
+                location: "Chennai Children's Home",
+                specialNeeds: "physical",
+                status: "available",
+                story: "Sneha is a creative and determined girl who uses a wheelchair. She loves art and has won several drawing competitions.",
+                interests: "Drawing, Painting, Storytelling",
+                health: "Mobility impairment, otherwise healthy",
+                joinedDate: "2022-06-15",
+                image: "👩"
+            },
+            {
+                id: 6,
+                name: "Arjun Mehta",
+                age: 1,
+                gender: "male",
+                location: "Hyderabad Care Center",
+                specialNeeds: "none",
+                status: "adopted",
+                story: "Arjun was recently adopted by a loving family and is settling in well with his new parents.",
+                interests: "Rattles, Soft music, Cuddles",
+                health: "Healthy infant, meeting developmental milestones",
+                joinedDate: "2023-05-20",
+                image: "🍼"
+            }
+        ];
+
+        function loadChildProfiles() {
+            const session = JSON.parse(sessionStorage.getItem('currentSession'));
+            if (!session) {
+                window.location.href = 'login.html';
+                return;
+            }
+
+            const user = session.user;
+            const container = document.getElementById('children-container');
+            const actionsContainer = document.getElementById('user-specific-actions');
+
+            // Set user-specific actions
+            if (user.type === 'staff') {
+                actionsContainer.innerHTML = `
+                    <button class="btn btn-success" onclick="showAddChildForm()">
+                        <i class="fas fa-plus"></i> Add New Child
+                    </button>
+                `;
+            } else {
+                actionsContainer.innerHTML = `
+                    <button class="btn btn-primary" onclick="showInterestForm()">
+                        <i class="fas fa-heart"></i> Express Interest
+                    </button>
+                `;
+            }
+
+            // Apply filters
+            const ageFilter = document.getElementById('age-filter').value;
+            const genderFilter = document.getElementById('gender-filter').value;
+            const needsFilter = document.getElementById('needs-filter').value;
+            const statusFilter = document.getElementById('status-filter').value;
+
+            const filteredChildren = childrenData.filter(child => {
+                if (statusFilter !== 'all' && child.status !== statusFilter) return false;
+                if (genderFilter && child.gender !== genderFilter) return false;
+                if (needsFilter && child.specialNeeds !== needsFilter) return false;
+                if (ageFilter) {
+                    const [min, max] = ageFilter.split('-').map(Number);
+                    if (max && (child.age < min || child.age > max)) return false;
+                    if (!max && child.age < min) return false;
+                }
+                return true;
+            });
+
+            // Render child cards
+            container.innerHTML = filteredChildren.map(child => `
+                <div class="child-card" onclick="showChildDetails(${child.id})">
+                    <div class="child-image">
+                        ${child.image}
+                    </div>
+                    <div class="child-info">
+                        <div class="child-name">${child.name}</div>
+                        <div class="child-details">
+                            <div class="detail">
+                                <i class="fas fa-birthday-cake"></i>
+                                <span>${child.age} years old</span>
+                            </div>
+                            <div class="detail">
+                                <i class="fas fa-map-marker-alt"></i>
+                                <span>${child.location}</span>
+                            </div>
+                            <div class="detail">
+                                <i class="fas fa-stethoscope"></i>
+                                <span>${getSpecialNeedsText(child.specialNeeds)}</span>
+                            </div>
+                        </div>
+                        <div class="status status-${child.status}">
+                            ${getStatusText(child.status)}
+                        </div>
+                        ${user.type === 'parent' && child.status === 'available' ? `
+                            <button class="btn btn-primary" style="width: 100%; margin-top: 1rem;" onclick="event.stopPropagation(); expressInterest(${child.id})">
+                                <i class="fas fa-heart"></i> Express Interest
+                            </button>
+                        ` : ''}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function getSpecialNeedsText(needs) {
+            const needsMap = {
+                'none': 'No special needs',
+                'physical': 'Physical disabilities',
+                'medical': 'Medical conditions',
+                'developmental': 'Developmental support needed'
+            };
+            return needsMap[needs] || needs;
+        }
+
+        function getStatusText(status) {
+            const statusMap = {
+                'available': 'Available for Adoption',
+                'pending': 'Adoption in Process',
+                'adopted': 'Adopted'
+            };
+            return statusMap[status] || status;
+        }
+
+        function showChildDetails(childId) {
+            const child = childrenData.find(c => c.id === childId);
+            const modal = document.getElementById('child-modal');
+            const content = document.getElementById('child-modal-content');
+            
+            content.innerHTML = `
+                <div style="display: flex; gap: 2rem; margin-bottom: 2rem;">
+                    <div style="font-size: 4rem; flex-shrink: 0;">${child.image}</div>
+                    <div>
+                        <h3 style="color: #2c3e50; margin-bottom: 0.5rem;">${child.name}</h3>
+                        <div class="status status-${child.status}">${getStatusText(child.status)}</div>
+                    </div>
+                </div>
+                
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-bottom: 2rem;">
+                    <div>
+                        <h4 style="margin-bottom: 0.5rem; color: #2c3e50;">Basic Information</h4>
+                        <div class="detail"><strong>Age:</strong> ${child.age} years</div>
+                        <div class="detail"><strong>Gender:</strong> ${child.gender.charAt(0).toUpperCase() + child.gender.slice(1)}</div>
+                        <div class="detail"><strong>Location:</strong> ${child.location}</div>
+                        <div class="detail"><strong>Special Needs:</strong> ${getSpecialNeedsText(child.specialNeeds)}</div>
+                        <div class="detail"><strong>Joined:</strong> ${new Date(child.joinedDate).toLocaleDateString()}</div>
+                    </div>
+                    
+                    <div>
+                        <h4 style="margin-bottom: 0.5rem; color: #2c3e50;">Interests & Activities</h4>
+                        <p>${child.interests}</p>
+                    </div>
+                </div>
+                
+                <div style="margin-bottom: 2rem;">
+                    <h4 style="margin-bottom: 0.5rem; color: #2c3e50;">Background Story</h4>
+                    <p>${child.story}</p>
+                </div>
+                
+                <div style="margin-bottom: 2rem;">
+                    <h4 style="margin-bottom: 0.5rem; color: #2c3e50;">Health Information</h4>
+                    <p>${child.health}</p>
+                </div>
+                
+                ${getSession().user.type === 'parent' && child.status === 'available' ? `
+                    <button class="btn btn-primary" style="width: 100%;" onclick="expressInterest(${child.id})">
+                        <i class="fas fa-heart"></i> Express Interest in Adopting ${child.name}
+                    </button>
+                ` : ''}
+            `;
+            
+            modal.style.display = 'flex';
+        }
+
+        function expressInterest(childId) {
+            const child = childrenData.find(c => c.id === childId);
+            const user = getSession().user;
+            
+            // Save interest in localStorage
+            const interests = JSON.parse(localStorage.getItem('adoption_interests')) || [];
+            interests.push({
+                childId: childId,
+                childName: child.name,
+                parentId: user.id,
+                parentName: user.name,
+                date: new Date().toISOString(),
+                status: 'pending'
+            });
+            localStorage.setItem('adoption_interests', JSON.stringify(interests));
+            
+            alert(`You have expressed interest in adopting ${child.name}. The orphanage staff will contact you soon.`);
+            closeModal();
+        }
+
+        function showAddChildForm() {
+            // Implementation for staff to add new children
+            alert('Add Child form would open here for staff members');
+        }
+
+        function showInterestForm() {
+            // Implementation for parents to express general interest
+            alert('General interest form would open here');
+        }
+
+        function closeModal() {
+            document.getElementById('child-modal').style.display = 'none';
+        }
+
+        function getSession() {
+            return JSON.parse(sessionStorage.getItem('currentSession'));
+        }
+
+        function logout() {
+            sessionStorage.removeItem('currentSession');
+            window.location.href = 'login.html';
+        }
+
+        // Initialize filters
+        document.getElementById('age-filter').addEventListener('change', loadChildProfiles);
+        document.getElementById('gender-filter').addEventListener('change', loadChildProfiles);
+        document.getElementById('needs-filter').addEventListener('change', loadChildProfiles);
+        document.getElementById('status-filter').addEventListener('change', loadChildProfiles);
+
+        document.addEventListener('DOMContentLoaded', loadChildProfiles);
+    </script>
+</body>
+</html>
